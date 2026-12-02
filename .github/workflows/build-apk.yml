@@ -1,0 +1,66 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check font files
+        run: |
+          for f in Kalpurush.ttf TraditionalArabic.ttf; do
+            if [ ! -f "assets/fonts/$f" ]; then
+              echo "::error::assets/fonts/$f পাওয়া যায়নি। README দেখে ফন্ট ফাইল আপলোড করুন।"
+              exit 1
+            fi
+          done
+
+      - name: Check Firebase config
+        run: |
+          if grep -q "YOUR_API_KEY" lib/firebase_options.dart; then
+            echo "::warning::lib/firebase_options.dart এ Firebase তথ্য বসানো হয়নি। লগইন/ক্লাউড সেভ কাজ করবে না।"
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Generate Android project
+        run: |
+          flutter create --platforms=android --org com.darulifta --project-name darul_ifta .
+          rm -rf test
+
+      - name: Patch Android project
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$MANIFEST"
+          sed -i 's#android:label="[^"]*"#android:label="দারুল ইফতা"#' "$MANIFEST"
+          if [ -f android/app/build.gradle ]; then
+            sed -i -E 's/minSdk(Version)?[ =]+flutter\.minSdkVersion/minSdkVersion 23/' android/app/build.gradle
+          fi
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i -E 's/minSdk *= *flutter\.minSdkVersion/minSdk = 23/' android/app/build.gradle.kts
+          fi
+
+      - run: flutter pub get
+      - run: dart run flutter_launcher_icons
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darul-ifta-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
