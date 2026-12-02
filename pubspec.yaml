@@ -1,0 +1,41 @@
+name: darul_ifta
+description: দারুল ইফতা - ফতোয়া প্রস্তুত ও PDF/Word এক্সপোর্ট অ্যাপ
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  shared_preferences: ^2.3.2
+  image_picker: ^1.1.2
+  flutter_file_dialog: ^3.0.2
+  pdf: ^3.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/logo.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+  fonts:
+    - family: Kalpurush
+      fonts:
+        - asset: assets/fonts/Kalpurush.ttf
+    - family: TraditionalArabic
+      fonts:
+        - asset: assets/fonts/TraditionalArabic.ttf
